@@ -123,7 +123,7 @@ curl -sS -X POST http://localhost:3000/api/email-ingest \
 
 4. Open http://localhost:3000/review. The Acme email is listed when you do not already have exactly one open Acme application. If you do, the tracker updates that row and Review stays empty.
 5. Open https://script.google.com and create a project. Paste `apps-script/Code.gs`. In Project Settings → Script properties, set `INGEST_URL` to `https://<your-deployment>/api/email-ingest` and `API_KEY` to the key from step 1. `localhost` is not reachable from Google.
-6. Run `install`, authorize Gmail and external requests, then run `scan` once. After a 2xx response the script adds the Gmail label `jobtracker-processed`. A failed request is left unlabeled and retried in 15 minutes.
+6. Run `install`, authorize Gmail and external requests, then run `scan` once. After a 2xx response the script adds the Gmail label `jobtracker-processed`. A failed request is left unlabeled and retried in 15 minutes. GitHub third-party app notices and GitHub careers job alerts are ignored and do not go to Review. Real GitHub application mail still can. If you already pasted `Code.gs`, paste the current file again so the scanner skips those messages too.
 7. On the Review card, pick an application or create one, choose the status, and confirm. That updates the tracker.
 8. Optional: `curl -sS http://localhost:3000/api/cron/ghosted -H "Authorization: Bearer <CRON_SECRET>"` marks Applied and OA rows with no activity for 30 days as Ghosted. On Vercel the same path runs daily at 8:00 Pacific (`0 16 * * *` UTC).
 

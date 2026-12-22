@@ -1,4 +1,5 @@
 import { Suspense } from 'react';
+import { shouldIgnoreInboundEmail } from '@job-tracker/shared';
 import { AppHeader } from '@/components/app-header';
 import { ReviewQueue, type ReviewApplication, type ReviewEvent } from '@/components/review-queue';
 import { requireUser } from '@/lib/session';
@@ -29,11 +30,20 @@ async function ReviewContent() {
   if (events.error) throw new Error(events.error.message);
   if (applications.error) throw new Error(applications.error.message);
 
+  const reviewEvents = ((events.data ?? []) as ReviewEvent[]).filter(
+    (event) =>
+      !shouldIgnoreInboundEmail({
+        from: event.from_address,
+        subject: event.subject,
+        snippet: event.snippet,
+      }),
+  );
+
   return (
     <>
       <AppHeader email={user.email ?? ''} />
       <ReviewQueue
-        events={(events.data ?? []) as ReviewEvent[]}
+        events={reviewEvents}
         applications={(applications.data ?? []) as ReviewApplication[]}
       />
     </>

@@ -6,6 +6,7 @@ import {
   classifyEmail,
   matchApplication,
   shouldAutoApply,
+  shouldIgnoreInboundEmail,
   type Classification,
   type Database,
   type InboundEmail,
@@ -18,6 +19,7 @@ type Client = SupabaseClient<Database>;
 export type IngestResult = {
   gmail_message_id: string;
   duplicate: boolean;
+  ignored: boolean;
   application_id: string | null;
   status: string | null;
 };
@@ -47,8 +49,20 @@ export async function ingestEmailBatch(
       results.push({
         gmail_message_id: message.gmail_message_id,
         duplicate: true,
+        ignored: false,
         application_id: existing.data.application_id,
         status: existing.data.detected_status,
+      });
+      continue;
+    }
+
+    if (shouldIgnoreInboundEmail(message)) {
+      results.push({
+        gmail_message_id: message.gmail_message_id,
+        duplicate: false,
+        ignored: true,
+        application_id: null,
+        status: null,
       });
       continue;
     }
@@ -104,6 +118,7 @@ export async function ingestEmailBatch(
         results.push({
           gmail_message_id: message.gmail_message_id,
           duplicate: true,
+          ignored: false,
           application_id: matched?.id ?? null,
           status: classification.status,
         });
@@ -115,6 +130,7 @@ export async function ingestEmailBatch(
     results.push({
       gmail_message_id: message.gmail_message_id,
       duplicate: false,
+      ignored: false,
       application_id: matched?.id ?? null,
       status: classification.status,
     });
