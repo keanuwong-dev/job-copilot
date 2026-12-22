@@ -36,6 +36,8 @@ export {
   type Classification,
 } from './classify';
 
+export { shouldIgnoreInboundEmail, type InboundEmailIgnoreInput } from './email-ignore';
+
 export {
   DraftRequestSchema,
   parseModelClassification,
