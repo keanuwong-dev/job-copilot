@@ -241,6 +241,8 @@ export function Tracker({
     setNotice(null);
   }
 
+  const sortedByStatus = sorting[0]?.id === 'status';
+
   const columns = useMemo<TrackerColumn[]>(
     () => [
       { accessorKey: 'company', header: 'Company' },
@@ -332,7 +334,12 @@ export function Tracker({
                 });
               }}
             >
-              <SelectTrigger className="h-5 rounded-none border-0 bg-transparent px-1 py-0 text-[13px] shadow-none data-[size=default]:h-5 data-[size=default]:rounded-none focus-visible:ring-1 [&_svg]:size-3 [&_svg]:text-current">
+              <SelectTrigger
+                className={cn(
+                  'h-5 rounded-none border-0 bg-transparent px-1 py-0 text-[13px] shadow-none data-[size=default]:h-5 data-[size=default]:rounded-none focus-visible:ring-1 [&_svg]:size-3 [&_svg]:text-current',
+                  sortedByStatus && 'font-bold',
+                )}
+              >
                 <SelectValue>{STATUS_LABELS[row.original.status]}</SelectValue>
               </SelectTrigger>
               <SelectContent>
@@ -404,7 +411,7 @@ export function Tracker({
         ),
       },
     ],
-    [],
+    [sortedByStatus],
   );
 
   const table = useTable({
@@ -617,7 +624,14 @@ export function Tracker({
                     onClick={() => openRow(row.original)}
                   >
                     {row.getVisibleCells().map((cell) => (
-                      <TableCell key={cell.id} className={cn(SHEET_CELL, STATUS_ROW_CLASS[tone])}>
+                      <TableCell
+                        key={cell.id}
+                        className={cn(
+                          SHEET_CELL,
+                          STATUS_ROW_CLASS[tone],
+                          sortedByStatus && cell.column.id === 'status' && 'font-bold',
+                        )}
+                      >
                         {flexRender(cell.column.columnDef.cell, cell.getContext())}
                       </TableCell>
                     ))}
